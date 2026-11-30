@@ -113,3 +113,86 @@ function createLepidEvent() {
 function closeLepidEvent() {
     window.location.href = "index.html" + (isListView ? "?view=list" : "");
 }
+
+async function requestEvent(url, method, eventData) {
+    const response = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(eventData)
+    });
+    const result = await response.json();
+
+    if (!response.ok) {
+        throw new Error(result.error || `Request failed (${response.status}).`);
+    }
+    return result;
+}
+
+async function submitEventForm(form, url, method) {
+    const submitButton = form.querySelector('button[type="submit"]');
+    const formData = new FormData(form);
+    const eventData = {
+        name: formData.get("event-name"),
+        date: formData.get("event-date"),
+        time: formData.get("event-time"),
+        description: formData.get("event-description")
+    };
+
+    submitButton.disabled = true;
+    try {
+        await requestEvent(url, method, eventData);
+        window.location.href = "index.html" + (isListView ? "?view=list" : "");
+    } catch (error) {
+        window.alert(error.message);
+        submitButton.disabled = false;
+    }
+}
+
+function initializeEventForms() {
+    const createForm = document.getElementById("create-form");
+    if (createForm) {
+        createForm.addEventListener("submit", (event) => {
+            event.preventDefault();
+            submitEventForm(createForm, "/api/events", "POST");
+        });
+    }
+
+    const editForm = document.getElementById("edit-form");
+    if (!editForm) {
+        return;
+    }
+
+    const submitButton = editForm.querySelector('button[type="submit"]');
+    submitButton.disabled = true;
+    const eventId = new URLSearchParams(window.location.search).get("eventId");
+    if (!eventId || eventId === "null") {
+        window.alert("No event was selected to edit.");
+        return;
+    }
+
+    fetch(`/api/events/${encodeURIComponent(eventId)}`)
+        .then(async (response) => {
+            const event = await response.json();
+            if (!response.ok) {
+                throw new Error(event.error || `Request failed (${response.status}).`);
+            }
+            return event;
+        })
+        .then((event) => {
+            document.getElementById("event-name").value = event.name;
+            document.getElementById("event-date").value = event.date;
+            document.getElementById("event-time").value = event.time || "";
+            document.getElementById("event-description").value = event.description || "";
+            submitButton.disabled = false;
+        })
+        .catch((error) => {
+            window.alert(error.message);
+        });
+
+    editForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        submitEventForm(editForm, `/api/events/${encodeURIComponent(eventId)}`, "PUT");
+    });
+}
+
+initializeEventForms();
