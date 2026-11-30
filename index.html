@@ -17,7 +17,7 @@
 
         <div class="header">
             <img src="assets/logo.png" alt="Lepidolite Logo" class="logo">
-            <div class="month-selector">
+            <div class="month-selector" id="month-selector">
                 <div class="month-buttons">
                     <button class="month-button-left" type="button" aria-label="Previous month">
                         <span class="material-symbols-outlined left-arrow">
@@ -33,8 +33,8 @@
                 <p id="month"></p>
             </div>
             <div class="right-buttons">
-                <button class="list-button" onclick="switchView(true)">
-                    <span class="material-symbols-outlined list-icon">
+                <button class="list-button" id="view-toggle" type="button" onclick="switchView()" aria-label="Show list view" aria-pressed="false">
+                    <span class="material-symbols-outlined list-icon" id="view-icon">
                         list
                     </span>
                 </button>
@@ -46,7 +46,7 @@
             </div>
         </div>
         <hr class="header-divider">
-        <table class="calendar">
+        <table class="calendar" id="calendar-view">
             <thead>
                 <tr>
                     <th scope="col">Sun</th>
@@ -60,6 +60,20 @@
             </thead>
             <tbody id="calendar-days"></tbody>
         </table>
+        <section id="list-view" class="view-hidden" aria-label="Events">
+            <div class="list-event" onclick="editLepidEvent(null)">
+                <p>edit event</p>
+                <p>September 9, 2026</p>
+            </div>
+            <div class="list-event" onclick="editLepidEvent(null)">
+                <p>edit event 2</p>
+                <p>September 9, 2026</p>
+            </div>
+            <div class="list-event" onclick="editLepidEvent(null)">
+                <p>edit event 3</p>
+                <p>September 22, 2026</p>
+            </div>
+        </section>
 
     </body>
     

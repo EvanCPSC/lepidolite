@@ -1,4 +1,4 @@
-let isListView = false;
+let isListView = new URLSearchParams(window.location.search).get("view") === "list";
 
 function initializeCalendar() {
     const calendarDays = document.getElementById("calendar-days");
@@ -71,27 +71,45 @@ function initializeCalendar() {
 
 initializeCalendar();
 
-function switchView(isCalendar) {
-    if (!isCalendar) {
-        window.location.href = "index.html";
-    } else {
-        window.location.href = "list.html";
-    }
-    isListView = !isCalendar;
+function switchView() {
+    isListView = !isListView;
+    renderView();
 }
 
+function renderView() {
+    const calendarView = document.getElementById("calendar-view");
+    const listView = document.getElementById("list-view");
+    const monthSelector = document.getElementById("month-selector");
+    const viewToggle = document.getElementById("view-toggle");
+    const viewIcon = document.getElementById("view-icon");
+
+    if (!calendarView || !listView || !monthSelector || !viewToggle || !viewIcon) {
+        return;
+    }
+
+    calendarView.classList.toggle("view-hidden", isListView);
+    listView.classList.toggle("view-hidden", !isListView);
+    monthSelector.classList.toggle("view-hidden", isListView);
+    viewIcon.textContent = isListView ? "calendar_today" : "list";
+    viewToggle.setAttribute("aria-label", isListView ? "Show calendar view" : "Show list view");
+    viewToggle.setAttribute("aria-pressed", String(isListView));
+    window.history.replaceState(null, "", isListView ? "?view=list" : window.location.pathname);
+}
+
+function initializeView() {
+    renderView();
+}
+
+initializeView();
+
 function editLepidEvent(eventId) {
-    window.location.href = "edit.html?eventId=" + eventId;
+    window.location.href = "edit.html?eventId=" + eventId + (isListView ? "&view=list" : "");
 }
 
 function createLepidEvent() {
-    window.location.href = "create.html";
+    window.location.href = "create.html" + (isListView ? "?view=list" : "");
 }
 
 function closeLepidEvent() {
-    if (isListView) {
-        window.location.href = "list.html";
-    } else {
-        window.location.href = "index.html";
-    }
+    window.location.href = "index.html" + (isListView ? "?view=list" : "");
 }

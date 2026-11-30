@@ -17,6 +17,9 @@
     padding-left: 10px;
     padding-right: 10px;
 }
+.view-hidden {
+    display: none !important;
+}
 .logo {
     max-width: 200px;
 }
