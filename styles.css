@@ -50,20 +50,34 @@
 .calendar {
     margin: 20px auto;
     border-collapse: collapse;
+    table-layout: fixed;
+    width: 100%;
+    max-width: 70rem;
 }
-td {
-    width: 10rem;
+.calendar th,
+.calendar td {
     height: 6rem;
     border: 1px solid var(--hr-color);
     vertical-align: top;
     text-align: left;
     padding: 4px;
-    div {
-        background-color: var(--secondary-bg-color);
-        border-radius: 5px;
-        padding: 2px;
-        margin-top: 2px;
-    }
+}
+.calendar th {
+    height: auto;
+    text-align: center;
+}
+.calendar td.today {
+    background-color: #000;
+    color: #fff;
+}
+.calendar td p {
+    margin: 0;
+}
+.calendar td div {
+    background-color: var(--secondary-bg-color);
+    border-radius: 5px;
+    padding: 2px;
+    margin-top: 2px;
 }
 
 .list-event {

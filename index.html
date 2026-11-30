@@ -19,18 +19,18 @@
             <img src="assets/logo.png" alt="Lepidolite Logo" class="logo">
             <div class="month-selector">
                 <div class="month-buttons">
-                    <button class="month-button-left">
+                    <button class="month-button-left" type="button" aria-label="Previous month">
                         <span class="material-symbols-outlined left-arrow">
                             arrow_back_2
                         </span>
                     </button>
-                    <button class="month-button-right">
+                    <button class="month-button-right" type="button" aria-label="Next month">
                         <span class="material-symbols-outlined right-arrow">
                             play_arrow
                         </span>
                     </button>
                 </div>
-                <p id="month">September</p>
+                <p id="month"></p>
             </div>
             <div class="right-buttons">
                 <button class="list-button" onclick="switchView(true)">
@@ -47,55 +47,18 @@
         </div>
         <hr class="header-divider">
         <table class="calendar">
-            <tr>
-                <td><p></p></td>
-                <td><p></p></td>
-                <td><p>1</p></td>
-                <td><p>2</p></td>
-                <td><p>3</p></td>
-                <td><p>4</p></td>
-                <td><p>5</p></td>
-            </tr>
-            <tr>
-                <td><p>6</p></td>
-                <td><p>7</p></td>
-                <td><p>8</p></td>
-                <td><p>9</p>
-                    <div onclick="editLepidEvent(null)">edit event</div>
-                    <div onclick="editLepidEvent(null)">edit event 2</div>
-                </td>
-                <td><p>10</p></td>
-                <td><p>11</p></td>
-                <td><p>12</p></td>
-            </tr>
-            <tr>
-                <td><p>13</p></td>
-                <td><p>14</p></td>
-                <td><p>15</p></td>
-                <td><p>16</p></td>
-                <td><p>17</p></td>
-                <td><p>18</p></td>
-                <td><p>19</p></td>
-            </tr>
-            <tr>
-                <td><p>20</p></td>
-                <td><p>21</p></td>
-                <td><p>22</p>
-                    <div onclick="editLepidEvent(null)">edit event 3</div>
-                </td>
-                <td><p>23</p></td>
-                <td><p>24</p></td>
-                <td><p>25</p></td>
-                <td><p>26</p></td>
-            </tr>
-            <tr>
-                <td><p>27</p></td>
-                <td><p>28</p></td>
-                <td><p>29</p></td>
-                <td><p>30</p></td>
-                <td><p></p></td>
-                <td><p></p></td>
-                <td><p></p></td>
+            <thead>
+                <tr>
+                    <th scope="col">Sun</th>
+                    <th scope="col">Mon</th>
+                    <th scope="col">Tue</th>
+                    <th scope="col">Wed</th>
+                    <th scope="col">Thu</th>
+                    <th scope="col">Fri</th>
+                    <th scope="col">Sat</th>
+                </tr>
+            </thead>
+            <tbody id="calendar-days"></tbody>
         </table>
 
     </body>
