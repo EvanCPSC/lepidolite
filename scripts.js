@@ -7,6 +7,7 @@ function initializeCalendar() {
         return;
     }
 
+    let calendarEvents = [];
     const today = new Date();
     const displayedMonth = new Date(today.getFullYear(), today.getMonth(), 1);
     const monthFormatter = new Intl.DateTimeFormat("en", {
@@ -38,6 +39,11 @@ function initializeCalendar() {
 
                 if (day > 0 && day <= daysInMonth) {
                     const date = new Date(year, month, day);
+                    const dateKey = [
+                        year,
+                        String(month + 1).padStart(2, "0"),
+                        String(day).padStart(2, "0")
+                    ].join("-");
                     const dayLabel = document.createElement("p");
                     dayLabel.textContent = String(day);
                     cell.appendChild(dayLabel);
@@ -48,6 +54,24 @@ function initializeCalendar() {
                     }
 
                     cell.setAttribute("aria-label", dateFormatter.format(date));
+
+                    calendarEvents
+                        .filter((event) => event.date === dateKey)
+                        .forEach((event) => {
+                            const eventElement = document.createElement("div");
+                            eventElement.className = "calendar-event";
+                            eventElement.textContent = event.name;
+                            eventElement.tabIndex = 0;
+                            eventElement.setAttribute("role", "button");
+                            eventElement.addEventListener("click", () => editLepidEvent(event.id));
+                            eventElement.addEventListener("keydown", (keyboardEvent) => {
+                                if (keyboardEvent.key === "Enter" || keyboardEvent.key === " ") {
+                                    keyboardEvent.preventDefault();
+                                    editLepidEvent(event.id);
+                                }
+                            });
+                            cell.appendChild(eventElement);
+                        });
                 }
 
                 row.appendChild(cell);
@@ -67,9 +91,13 @@ function initializeCalendar() {
     });
 
     renderCalendar();
+    return function setCalendarEvents(events) {
+        calendarEvents = events;
+        renderCalendar();
+    };
 }
 
-initializeCalendar();
+const setCalendarEvents = initializeCalendar();
 
 function switchView() {
     isListView = !isListView;
@@ -132,6 +160,9 @@ function initializeEventList() {
             return events;
         })
         .then((events) => {
+            if (setCalendarEvents) {
+                setCalendarEvents(events);
+            }
             listView.replaceChildren();
             if (events.length === 0) {
                 const emptyMessage = document.createElement("p");
