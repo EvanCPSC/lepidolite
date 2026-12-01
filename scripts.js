@@ -114,6 +114,64 @@ function closeLepidEvent() {
     window.location.href = "index.html" + (isListView ? "?view=list" : "");
 }
 
+function initializeEventList() {
+    const listView = document.getElementById("list-view");
+    if (!listView) {
+        return;
+    }
+
+    fetch("/api/events")
+        .then(async (response) => {
+            const events = await response.json();
+            if (!response.ok) {
+                throw new Error(events.error || `Request failed (${response.status}).`);
+            }
+            if (!Array.isArray(events)) {
+                throw new Error("The events response must be a list.");
+            }
+            return events;
+        })
+        .then((events) => {
+            listView.replaceChildren();
+            if (events.length === 0) {
+                const emptyMessage = document.createElement("p");
+                emptyMessage.textContent = "No events yet.";
+                listView.appendChild(emptyMessage);
+                return;
+            }
+
+            const dateFormatter = new Intl.DateTimeFormat("en", {
+                month: "long",
+                day: "numeric",
+                year: "numeric"
+            });
+
+            events.forEach((event) => {
+                const eventElement = document.createElement("div");
+                const name = document.createElement("p");
+                const date = document.createElement("p");
+
+                eventElement.className = "list-event";
+                eventElement.tabIndex = 0;
+                eventElement.setAttribute("role", "button");
+                eventElement.addEventListener("click", () => editLepidEvent(event.id));
+                eventElement.addEventListener("keydown", (keyboardEvent) => {
+                    if (keyboardEvent.key === "Enter" || keyboardEvent.key === " ") {
+                        keyboardEvent.preventDefault();
+                        editLepidEvent(event.id);
+                    }
+                });
+                name.textContent = event.name;
+                date.textContent = dateFormatter.format(new Date(`${event.date}T00:00:00`));
+                eventElement.append(name, date);
+                listView.appendChild(eventElement);
+            });
+        })
+        .catch((error) => {
+            window.alert(`Could not load events: ${error.message}`);
+        });
+}
+
 async function requestEvent(url, method, eventData) {
     const response = await fetch(url, {
         method,
@@ -195,4 +253,5 @@ function initializeEventForms() {
     });
 }
 
+initializeEventList();
 initializeEventForms();
