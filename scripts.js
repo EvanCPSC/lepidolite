@@ -59,17 +59,13 @@ function initializeCalendar() {
                         .filter((event) => event.date === dateKey)
                         .forEach((event) => {
                             const eventElement = document.createElement("div");
+                            const editButton = document.createElement("button");
                             eventElement.className = "calendar-event";
-                            eventElement.textContent = event.name;
-                            eventElement.tabIndex = 0;
-                            eventElement.setAttribute("role", "button");
-                            eventElement.addEventListener("click", () => editLepidEvent(event.id));
-                            eventElement.addEventListener("keydown", (keyboardEvent) => {
-                                if (keyboardEvent.key === "Enter" || keyboardEvent.key === " ") {
-                                    keyboardEvent.preventDefault();
-                                    editLepidEvent(event.id);
-                                }
-                            });
+                            editButton.className = "calendar-event-edit";
+                            editButton.type = "button";
+                            editButton.textContent = event.name;
+                            editButton.addEventListener("click", () => editLepidEvent(event.id));
+                            eventElement.append(editButton, createDeleteButton(event));
                             cell.appendChild(eventElement);
                         });
                 }
@@ -159,6 +155,38 @@ async function readApiResponse(response) {
     return result;
 }
 
+function createDeleteButton(event) {
+    const deleteButton = document.createElement("button");
+    const icon = document.createElement("span");
+
+    deleteButton.className = "event-delete-button";
+    deleteButton.type = "button";
+    deleteButton.setAttribute("aria-label", `Delete ${event.name}`);
+    deleteButton.title = `Delete ${event.name}`;
+    icon.className = "material-symbols-outlined";
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = "delete";
+    deleteButton.appendChild(icon);
+    deleteButton.addEventListener("click", () => deleteLepidEvent(event.id, event.name));
+    return deleteButton;
+}
+
+async function deleteLepidEvent(eventId, eventName) {
+    if (!window.confirm(`Delete "${eventName}"?`)) {
+        return;
+    }
+
+    try {
+        const response = await fetch(`/api/events/${encodeURIComponent(eventId)}`, {
+            method: "DELETE"
+        });
+        await readApiResponse(response);
+        initializeEventList();
+    } catch (error) {
+        window.alert(`Could not delete event: ${error.message}`);
+    }
+}
+
 function initializeEventList() {
     const listView = document.getElementById("list-view");
     if (!listView) {
@@ -190,25 +218,24 @@ function initializeEventList() {
                 day: "numeric",
                 year: "numeric"
             });
+            const sortedEvents = [...events].sort((first, second) =>
+                first.date.localeCompare(second.date)
+            );
 
-            events.forEach((event) => {
+            sortedEvents.forEach((event) => {
                 const eventElement = document.createElement("div");
+                const detailsButton = document.createElement("button");
                 const name = document.createElement("p");
                 const date = document.createElement("p");
 
                 eventElement.className = "list-event";
-                eventElement.tabIndex = 0;
-                eventElement.setAttribute("role", "button");
-                eventElement.addEventListener("click", () => editLepidEvent(event.id));
-                eventElement.addEventListener("keydown", (keyboardEvent) => {
-                    if (keyboardEvent.key === "Enter" || keyboardEvent.key === " ") {
-                        keyboardEvent.preventDefault();
-                        editLepidEvent(event.id);
-                    }
-                });
+                detailsButton.className = "list-event-details";
+                detailsButton.type = "button";
+                detailsButton.addEventListener("click", () => editLepidEvent(event.id));
                 name.textContent = event.name;
                 date.textContent = dateFormatter.format(new Date(`${event.date}T00:00:00`));
-                eventElement.append(name, date);
+                detailsButton.append(name, date);
+                eventElement.append(detailsButton, createDeleteButton(event));
                 listView.appendChild(eventElement);
             });
         })

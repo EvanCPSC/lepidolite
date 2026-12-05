@@ -83,18 +83,69 @@
     margin-top: 2px;
 }
 .calendar td .calendar-event {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2px;
+}
+.calendar-event-edit {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    padding: 2px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
     cursor: pointer;
     overflow-wrap: anywhere;
 }
 
 .list-event {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
     background-color: var(--secondary-bg-color);
     border-radius: 5px;
     padding: 10px;
     margin: 10px auto;
     width: 80%;
     text-align: left;
+}
+
+.list-event-details {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
     cursor: pointer;
+}
+
+.list-event-details p {
+    margin: 0;
+}
+
+.event-delete-button {
+    flex: 0 0 auto;
+    border: 0;
+    border-radius: 4px;
+    padding: 4px;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+.event-delete-button:hover,
+.event-delete-button:focus-visible {
+    background: var(--button-color);
 }
 
 form {

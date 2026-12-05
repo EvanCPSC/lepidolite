@@ -173,6 +173,19 @@ async function handleApiRequest(request, response, pathname) {
         return;
     }
 
+    if (eventId && request.method === "DELETE") {
+        const events = readEvents();
+        const index = events.findIndex((item) => item.id === eventId[1]);
+        if (index === -1) {
+            throw new HttpError(404, "Event not found.");
+        }
+
+        events.splice(index, 1);
+        writeEvents(events);
+        sendJson(response, 200, { success: true });
+        return;
+    }
+
     sendJson(response, 404, { error: "Not found." });
 }
 

@@ -37,7 +37,20 @@ module.exports = async function handler(request, response) {
             return;
         }
 
-        response.setHeader("Allow", "GET, PUT");
+        if (request.method === "DELETE") {
+            const events = await getEvents();
+            const index = events.findIndex((item) => item.id === eventId);
+            if (index === -1) {
+                throw new ApiError(404, "Event not found.");
+            }
+
+            events.splice(index, 1);
+            await saveEvents(events);
+            response.status(200).json({ success: true });
+            return;
+        }
+
+        response.setHeader("Allow", "GET, PUT, DELETE");
         response.status(405).json({ error: "Method not allowed." });
     } catch (error) {
         sendError(response, error);
