@@ -142,6 +142,23 @@ function closeLepidEvent() {
     window.location.href = "index.html" + (isListView ? "?view=list" : "");
 }
 
+async function readApiResponse(response) {
+    let result;
+    try {
+        result = await response.json();
+    } catch {
+        if (!response.ok) {
+            throw new Error(`Request failed (${response.status}).`);
+        }
+        throw new Error("The server returned an invalid JSON response.");
+    }
+
+    if (!response.ok) {
+        throw new Error(result.error || `Request failed (${response.status}).`);
+    }
+    return result;
+}
+
 function initializeEventList() {
     const listView = document.getElementById("list-view");
     if (!listView) {
@@ -149,11 +166,8 @@ function initializeEventList() {
     }
 
     fetch("/api/events")
-        .then(async (response) => {
-            const events = await response.json();
-            if (!response.ok) {
-                throw new Error(events.error || `Request failed (${response.status}).`);
-            }
+        .then(readApiResponse)
+        .then((events) => {
             if (!Array.isArray(events)) {
                 throw new Error("The events response must be a list.");
             }
@@ -209,12 +223,7 @@ async function requestEvent(url, method, eventData) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(eventData)
     });
-    const result = await response.json();
-
-    if (!response.ok) {
-        throw new Error(result.error || `Request failed (${response.status}).`);
-    }
-    return result;
+    return readApiResponse(response);
 }
 
 async function submitEventForm(form, url, method) {
@@ -260,13 +269,7 @@ function initializeEventForms() {
     }
 
     fetch(`/api/events/${encodeURIComponent(eventId)}`)
-        .then(async (response) => {
-            const event = await response.json();
-            if (!response.ok) {
-                throw new Error(event.error || `Request failed (${response.status}).`);
-            }
-            return event;
-        })
+        .then(readApiResponse)
         .then((event) => {
             document.getElementById("event-name").value = event.name;
             document.getElementById("event-date").value = event.date;
